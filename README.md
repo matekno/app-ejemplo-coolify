@@ -12,36 +12,54 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-## Docker build
+## Coolify deployment (Nixpacks)
 
-```bash
-docker build \
-  --build-arg NEXT_PUBLIC_BUILD_SHA=$(git rev-parse --short HEAD 2>/dev/null || echo dev) \
-  --build-arg NEXT_PUBLIC_BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ) \
-  -t coolify-check .
-```
+### General config
 
-```bash
-docker run --rm -p 3000:3000 \
-  -e NEXT_PUBLIC_APP_NAME="Coolify Test" \
-  -e SECRET_TOKEN=changeme \
-  coolify-check
-```
+| Campo | Valor |
+|---|---|
+| Build Pack | **Nixpacks** |
+| Port | `3000` |
+| Healthcheck Path | `/api/health` |
 
-## Env vars for Coolify
+### Environment variables
 
-| Variable | Required | Description |
-|---|---|---|
-| `NEXT_PUBLIC_APP_NAME` | yes | Public app name shown in the UI |
-| `SECRET_TOKEN` | yes | Server-only secret; health returns 503 if missing |
-| `NEXT_PUBLIC_BUILD_SHA` | no | Commit SHA injected at build time |
-| `NEXT_PUBLIC_BUILD_TIME` | no | Build timestamp injected at build time |
+**Runtime vars** (Environment Variables):
 
-## Coolify healthcheck
+| Variable | Valor |
+|---|---|
+| `NEXT_PUBLIC_APP_NAME` | `Coolify Test` |
+| `SECRET_TOKEN` | (tu secreto) |
 
-- **Path:** `/api/health`
-- **Port:** `3000`
-- Returns 200 when `SECRET_TOKEN` is set, 503 otherwise.
+**Build vars** (Build Environment Variables):
+
+| Variable | Valor |
+|---|---|
+| `NEXT_PUBLIC_BUILD_SHA` | valor del commit (o dejar vacío) |
+| `NEXT_PUBLIC_BUILD_TIME` | timestamp de build (o dejar vacío) |
+
+> Los `NEXT_PUBLIC_*` necesitan estar disponibles en **build time** para que Next.js los inlinee en el cliente. En Coolify, configuralos como "Build Environment Variables" además de runtime.
+
+### Domains
+
+Con wildcard `*.majon.com.ar` configurado en Coolify:
+
+| Campo | Valor |
+|---|---|
+| Domain | `https://deploy.majon.com.ar` |
+
+> No agregar `:3000`. Coolify proxya del puerto 443 al 3000 del contenedor automáticamente.
+
+### Healthcheck
+
+| Campo | Valor |
+|---|---|
+| Type | HTTP |
+| Path | `/api/health` |
+| Port | `3000` |
+| Interval | `30s` |
+| Timeout | `5s` |
+| Retries | `3` |
 
 ## API endpoints
 
